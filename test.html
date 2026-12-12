@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catch the Falling Fruits</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+  @import url('https://googleapis.com');
+
+  :root {
+    --bg-cream: #FFFDF7;
+    --pink: #FF6B9E;
+    --yellow: #FFD166;
+    --blue: #4EA8DE;
+    --green: #06D6A0;
+    --purple: #9B5DE5;
+    --orange: #F77F00;
+    --ink: #1A1A1A;
+
+    --border-thick: 3px solid var(--ink);
+    --shadow-hard: 6px 6px 0px var(--ink);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: 'Fredoka', sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+
+  .hud {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--yellow);
+    padding: 14px 20px;
+    border: var(--border-thick);
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--shadow-hard);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .hud span {
+    display: inline-block;
+    background-color: var(--purple);
+    color: #FFFFFF;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0px var(--ink);
+    padding: 2px 12px;
+    border-radius: 50px;
+    margin-left: 6px;
+    transform: rotate(-2deg);
+  }
+
+  #game-area {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    height: 520px;
+    background: linear-gradient(
+      to bottom,
+      #A8DADC 0%,
+      #E0F7FA 82%,
+      var(--green) 82%,
+      var(--green) 100%
+    );
+    border: var(--border-thick);
+    border-radius: 0 0 20px 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-hard);
+    cursor: ew-resize;
+  }
+
+  /* Grass line separating sky & ground */
+  #game-area::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18%;
+    height: 3px;
+    background-color: var(--ink);
+    pointer-events: none;
+  }
+
+  /* 2D Cartoon Basket */
+  #basket {
+    position: absolute;
+    bottom: 16px;
+    left: 210px;
+    width: 90px;
+    height: 44px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--yellow) 0px,
+      var(--yellow) 12px,
+      var(--orange) 12px,
+      var(--orange) 24px
+    );
+    border: var(--border-thick);
+    border-radius: 6px 6px 26px 26px;
+    box-shadow: 4px 4px 0px var(--ink);
+  }
+
+  /* Chunky Pink Rim on the Basket */
+  #basket::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: -6px;
+    right: -6px;
+    height: 12px;
+    background-color: var(--pink);
+    border: var(--border-thick);
+    border-radius: 999px;
+  }
+
+  .fruit {
+    position: absolute;
+    font-size: 34px;
+    line-height: 1;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(3px 3px 0px var(--ink));
+  }
+
+  .score-pop {
+    position: absolute;
+    font-weight: 700;
+    color: var(--ink);
+    background-color: var(--yellow);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0px var(--ink);
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 1rem;
+    pointer-events: none;
+    transform: rotate(-4deg);
+  }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 253, 247, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    text-align: center;
+    padding: 24px;
+    z-index: 10;
+  }
+
+  #overlay h1 {
+    font-size: 2.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background-color: var(--pink);
+    border: var(--border-thick);
+    box-shadow: 5px 5px 0px var(--ink);
+    border-radius: 16px;
+    padding: 8px 20px;
+    margin-bottom: 14px;
+    transform: rotate(-2deg);
+  }
+
+  #overlay p {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  #start-btn {
+    padding: 12px 30px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+    background-color: var(--green);
+    border: var(--border-thick);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0px var(--ink);
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+
+  #start-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0px var(--ink);
+  }
+
+  #start-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 1px 1px 0px var(--ink);
+  }
+</style>
+
+
+</head>
+<body>
+
+  <!-- Score and Timer Header -->
+  <div class="hud">
+    <div>Score: <span id="score">0</span></div>
+    <div>Time: <span id="timer">30</span>s</div>
+  </div>
+
+  <!-- Game Area -->
+  <div id="game-area">
+    <div id="basket"></div>
+
+    <!-- Start / Game Over Overlay -->
+    <div id="overlay">
+      <h1 id="overlay-title">🍎 Catch the Fruits!</h1>
+      <p id="overlay-msg">Move with your mouse or arrow keys.</p>
+      <button id="start-btn">Start Game</button>
+    </div>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      const $gameArea = $('#game-area');
+      const $basket = $('#basket');
+      const $scoreEl = $('#score');
+      const $timerEl = $('#timer');
+      const $overlay = $('#overlay');
+      const $overlayTitle = $('#overlay-title');
+      const $overlayMsg = $('#overlay-msg');
+      const $startBtn = $('#start-btn');
+
+      const fruitsList = ['🍎', '🍌', '🍇', '🍓', '🍊', '🍉', '🍍'];
+      const GAME_DURATION = 30; // seconds
+
+      let score = 0;
+      let timeLeft = GAME_DURATION;
+      let isPlaying = false;
+      let gameLoopInterval = null;
+      let spawnInterval = null;
+      let timerInterval = null;
+
+      // Track held arrow keys for smooth keyboard movement
+      const keys = { left: false, right: false };
+
+      $(document).on('keydown', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      });
+
+      $(document).on('keyup', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      });
+
+      // Move basket with mouse or touch
+      function moveBasketTo(clientX) {
+        if (!isPlaying) return;
+        const areaOffset = $gameArea.offset().left;
+        const areaWidth = $gameArea.width();
+        const basketWidth = $basket.outerWidth();
+
+        let newLeft = clientX - areaOffset - basketWidth / 2;
+        newLeft = Math.max(0, Math.min(newLeft, areaWidth - basketWidth));
+        $basket.css('left', newLeft + 'px');
+      }
+
+      $gameArea.on('mousemove', function (e) {
+        moveBasketTo(e.pageX);
+      });
+
+      $gameArea.on('touchmove', function (e) {
+        e.preventDefault();
+        const touch = e.originalEvent.touches[0];
+        moveBasketTo(touch.pageX);
+      });
+
+      // Spawn a single fruit at the top
+      function spawnFruit() {
+        const areaWidth = $gameArea.width();
+        const fruitSize = 36;
+        const randomX = Math.floor(Math.random() * (areaWidth - fruitSize));
+        const randomFruit = fruitsList[Math.floor(Math.random() * fruitsList.length)];
+        const speed = 3 + Math.random() * 3; // Random fall speed
+
+        const $fruit = $('<div class="fruit"></div>')
+          .text(randomFruit)
+          .css({ left: randomX + 'px', top: '-40px' })
+          .data({ y: -40, x: randomX, speed: speed });
+
+        $gameArea.append($fruit);
+      }
+
+      // Show floating "+1" feedback
+      function showScorePop(x, y) {
+        const $pop = $('<div class="score-pop">+1</div>').css({ left: x + 'px', top: y + 'px' });
+        $gameArea.append($pop);
+        $pop.animate({ top: y - 30, opacity: 0 }, 400, function () {
+          $(this).remove();
+        });
+      }
+
+      // Main 50 FPS game loop
+      function updateGame() {
+        const areaWidth = $gameArea.width();
+        const areaHeight = $gameArea.height();
+        const basketWidth = $basket.outerWidth();
+        const basketHeight = $basket.outerHeight();
+        let basketLeft = parseFloat($basket.css('left'));
+        const basketTop = areaHeight - basketHeight - 12;
+
+        // Keyboard basket movement
+        if (keys.left) {
+          basketLeft = Math.max(0, basketLeft - 8);
+          $basket.css('left', basketLeft + 'px');
+        }
+        if (keys.right) {
+          basketLeft = Math.min(areaWidth - basketWidth, basketLeft + 8);
+          $basket.css('left', basketLeft + 'px');
+        }
+
+        // Update all falling fruits and check collisions
+        $('.fruit').each(function () {
+          const $fruit = $(this);
+          let y = $fruit.data('y') + $fruit.data('speed');
+          const x = $fruit.data('x');
+          const fruitSize = 36;
+
+          $fruit.data('y', y);
+          $fruit.css('top', y + 'px');
+
+          // Collision detection with basket
+          const hitVertical = y + fruitSize >= basketTop && y <= basketTop + basketHeight;
+          const hitHorizontal = x + fruitSize >= basketLeft && x <= basketLeft + basketWidth;
+
+          if (hitVertical && hitHorizontal) {
+            score++;
+            $scoreEl.text(score);
+            showScorePop(x + 10, basketTop - 10);
+            $fruit.remove();
+          } else if (y > areaHeight) {
+            // Remove fruit if it falls past the bottom
+            $fruit.remove();
+          }
+        });
+      }
+
+      // Start or Restart the game
+      function startGame() {
+        clearAllIntervals();
+        $('.fruit').remove();
+
+        score = 0;
+        timeLeft = GAME_DURATION;
+        isPlaying = true;
+
+        $scoreEl.text(score);
+        $timerEl.text(timeLeft);
+        $basket.css('left', ($gameArea.width() - $basket.outerWidth()) / 2 + 'px');
+        $overlay.fadeOut(200);
+
+        gameLoopInterval = setInterval(updateGame, 20);
+        spawnInterval = setInterval(spawnFruit, 700);
+        timerInterval = setInterval(function () {
+          timeLeft--;
+          $timerEl.text(timeLeft);
+          if (timeLeft <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      function clearAllIntervals() {
+        clearInterval(gameLoopInterval);
+        clearInterval(spawnInterval);
+        clearInterval(timerInterval);
+      }
+
+      function endGame() {
+        isPlaying = false;
+        clearAllIntervals();
+        $('.fruit').remove();
+
+        $overlayTitle.text("⏰ Time's Up!");
+        $overlayMsg.text('Your Final Score: ' + score);
+        $startBtn.text('Play Again');
+        $overlay.fadeIn(200);
+      }
+
+      $startBtn.on('click', startGame);
+    });
+  </script>
+</body>
+</html>
+<!--!temporary acceptable-->

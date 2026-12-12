@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Cartoon UI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  
+<body>
+
+    <!-- Welcome Screen -->
+    <section id="welcome-screen">
+
+        <div class="welcome-content">
+
+            <h1>Juice Catcher</h1>
+
+            <p>Catch the fruits, make your juice!</p>
+
+            <div class="player-form">
+
+                <label for="player-name">
+                    Enter your name:
+                </label>
+
+                <input
+                    type="text"
+                    id="player-name"
+                    placeholder="Your name..."
+                    maxlength="20"
+                    required
+                >
+
+                <button id="start-btn" type="button">
+                    Start Game
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Game Screen -->
+    <main id="game-screen">
+
+        <header>
+            <h1>Juice Catcher</h1>
+            <div id="score">Score: 0</div>
+        </header>
+
+        <div id="game-area">
+
+            <div id="blender">
+                <div id="juice"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+
+</body>
+</html>

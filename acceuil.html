@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juice Catcher</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="Untitled-1.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+
+  <div class="image-wrapper">
+    <!-- Your exact image -->
+    <img src="juice.png" alt="Juice Catcher" class="bg-image">
+    <input 
+      type="text" 
+      id="playerName" 
+      class="overlay-input" 
+      maxlength="18" 
+      aria-label="Enter your name"
+    >
+    <button 
+      id="startBtn" 
+      class="overlay-button" 
+      aria-label="Start Game"
+    ></button>
+  </div>
+  <div id="gameScreen" style="display: none;">
+    <h1>Welcome to the game!</h1>
+    <p id="playerDisplay"></p>
+</div>
+
+  <script>
+    $(document).ready(function() {
+      const $input = $('#playerName');
+      const $startBtn = $('#startBtn');
+      const $gameScreen = $('#gameScreen');
+      const $playerDisplay = $('#playerDisplay');
+      $input.on('input', function() {
+        if ($(this).val().trim() !== '') {
+          $(this).addClass('has-text');
+        } else {
+          $(this).removeClass('has-text');
+        }
+      });
+
+      // Start game on button click
+      $startBtn.on('click', function() {
+        const playerName = $input.val().trim();
+        if (playerName) {
+          $playerDisplay.text(`Player: ${playerName}`);
+          $('.image-wrapper').hide();
+          $gameScreen.show();
+        } else {
+          alert('Please enter your name to start the game.');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
